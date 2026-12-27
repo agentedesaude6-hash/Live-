@@ -22,6 +22,7 @@ button{background:var(--card);color:var(--text);border:0;border-radius:12px;padd
 <div class="info">🌹 Rosa = 10 🍎<br>❤️ 100 curtidas = 5 🍎<br>➕ Seguir = 5 🍎<br>🎵 TikTok = 1 💣</div>
 <div class="info">Cobra <span id="pct">0</span>%<br>Fila 🍎 <span id="fila">0</span><br>Vitórias <span id="win">0</span></div></header>
 <div id="status" style="text-align:center;font-size:12px">Conectando…</div>
+<div id="balao" style="background:#fff;color:#222;border-radius:14px;padding:6px 10px;text-align:center;min-height:44px">Toque em “Ligar voz” 🐍</div>
 <div id="area"><canvas id="c"></canvas><div id="toast"></div></div>
 <div id="bar">
 <button data-n="10" data-t="🌹 Rosa">🌹 Rosa</button>
@@ -29,6 +30,7 @@ button{background:var(--card);color:var(--text);border:0;border-radius:12px;padd
 <button data-n="5" data-t="➕ Novo seguidor">➕ Seguidor</button>
 <button data-n="50" data-t="🎁 Presente grande">🎁 Grande</button>
 <button id="bomba">💣 Bomba</button>
+<button id="voz">🔊 Ligar voz</button>
 <button id="slow">Mais lento</button><button id="fast">Mais rápido</button>
 <button id="pause">Pausar</button><button id="reset">Zerar</button>
 </div>
@@ -81,6 +83,39 @@ setInterval(()=>$('win').textContent=wins,500);
 size();start();step();
 new EventSource('/eventos').onmessage=e=>{const d=JSON.parse(e.data);
  if(d.status)$('status').textContent=d.status;
+ bot(d);
  if(d.n&&snake.length<N){queue+=d.n;fill();draw();toast(d.t+'  +'+d.n+' 🍎')}
  if(d.b&&snake.length<N){bq+=d.b;fill();draw();toast(d.t+'  +'+d.b+' 💣')}};
+</script><script>
+// voz da cobrinha
+let ligada=false,falando=false,ultima=Date.now(),ultimoChat=0;const fila=[];
+const um=a=>a[Math.random()*a.length|0];
+const nome=n=>(n||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,20)||'amigo';
+function falar(t,vip){if(!ligada)return;if(vip)fila.unshift(t);else if(fila.length<3)fila.push(t);proxima()}
+function proxima(){if(falando||!fila.length)return;falando=true;
+ const t=fila.shift(),u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
+ u.lang='pt-BR';u.voice=vs.find(v=>v.name.includes('Luciana'))||vs.find(v=>v.lang.replace('_','-')==='pt-BR')||null;
+ u.pitch=1.3;u.rate=1.05;document.getElementById('balao').textContent=t;
+ const fim=()=>{clearTimeout(g);if(!falando)return;falando=false;ultima=Date.now();proxima()};
+ const g=setTimeout(fim,12000);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
+function bot(d){
+ if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
+ else if(d.n){const q=nome(d.t.slice(2));
+  if(d.t.startsWith('🎁'))falar(um(['Obrigada, '+q+'! Você salvou o meu jantar!',q+', você é meu herói! Te amo!']),true);
+  else if(d.t.startsWith('➕'))falar('Bem-vindo à família, '+q+'!');
+  else falar('Que curtidas gostosas! Não parem!')}
+ else if(d.c&&Date.now()-ultimoChat>6000){ultimoChat=Date.now();
+  const q=nome(d.u),m=d.c.toLowerCase(),tem=r=>r.test(m);
+  falar(tem(/^(oi|ol[aá]|eae|opa|salve|bom dia|boa)/)?'Oi, '+q+'! Me dá uma maçãzinha?':
+   tem(/nome/)?q+', meu nome é Cobrinha, e eu vivo com fome!':
+   tem(/bomba|tiktok|tik tok/)?q+', por favor, TikTok não! Dói muito!':
+   tem(/tudo bem|como vai/)?'Tô com fome, '+q+'. Mas feliz que você chegou!':
+   um([q+', li seu comentário! Toca na telinha pra me ajudar?',q+', se puder, uma rosa me faz muito feliz!','Fica comigo, '+q+', quero zerar esse tabuleiro!']))}}
+setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
+ 'Gente, por favor, não mandem o TikTok. Eu tenho pavor de bomba.',
+ 'Uma rosa vale dez maçãs. Quem quiser me alimentar, eu agradeço!',
+ 'Ninguém liga pra cobrinha... só mandam bomba, né?',
+ 'Toquem na tela! Cem curtidas viram cinco maçãs.']))}},3000);
+document.getElementById('voz').onclick=e=>{ligada=!ligada;e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
+ fila.length=0;falando=false;speechSynthesis.cancel();falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
 </script></body></html>
