@@ -45,6 +45,7 @@ if (usuario) {
     const blocos = Math.floor(curtidas / 100);
     if (blocos) { curtidas %= 100; enviar({ n: blocos * 5, t: '❤️ Curtidas' }); }
   });
+  live.on(WebcastEvent.CHAT, d => enviar({ c: String(d.content || '').slice(0, 120), u: d.user?.nickname || 'amigo' }));
   live.on(WebcastEvent.FOLLOW, d => enviar({ n: 5, t: `➕ ${d.user?.nickname || 'Novo seguidor'}` }));
   live.on(ControlEvent.ERROR, e => console.log(e.info, e.exception?.message));
 
