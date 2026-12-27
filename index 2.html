@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cobrinha da Live</title>
+<meta name="claude:search" content="Jogo da cobrinha que joga sozinho, em tela vertical, para lives. Botões adicionam maçãs por rosas, curtidas e seguidores, até a cobra encher o tabuleiro.">
+<style>
+:root{--bg:#160f2e;--card:#261a4d;--snake:#8b3ff0;--text:#fff;--glow:#3fe0d0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:700 15px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;padding:8px;user-select:none;touch-action:manipulation}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#face{font-size:42px}
+.info{background:var(--card);border-radius:14px;padding:6px 10px;font-size:13px;line-height:1.5}
+#area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+canvas{border:3px solid var(--glow);border-radius:14px;box-shadow:0 0 16px var(--glow)}
+#toast{position:absolute;top:18%;background:#111c;border:2px solid var(--glow);border-radius:40px;padding:10px 18px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{background:var(--card);color:var(--text);border:0;border-radius:12px;padding:10px 4px;font:inherit;font-size:13px}
+.hide #bar{display:none}
+</style></head><body>
+<header><div id="face">🐍</div>
+<div class="info">🌹 Rosa = 10 🍎<br>❤️ 100 curtidas = 5 🍎<br>➕ Seguir = 5 🍎<br>🎵 TikTok = 1 💣</div>
+<div class="info">Cobra <span id="pct">0</span>%<br>Fila 🍎 <span id="fila">0</span><br>Vitórias <span id="win">0</span></div></header>
+<div id="status" style="text-align:center;font-size:12px">Conectando…</div>
+<div id="balao" style="background:#fff;color:#222;border-radius:14px;padding:6px 10px;text-align:center;min-height:44px">Toque em “Ligar voz” 🐍</div>
+<div id="area"><canvas id="c"></canvas><div id="toast"></div></div>
+<div id="bar">
+<button data-n="10" data-t="🌹 Rosa">🌹 Rosa</button>
+<button data-n="5" data-t="❤️ 100 curtidas">❤️ Curtidas</button>
+<button data-n="5" data-t="➕ Novo seguidor">➕ Seguidor</button>
+<button data-n="50" data-t="🎁 Presente grande">🎁 Grande</button>
+<button id="bomba">💣 Bomba</button>
+<button id="voz">🔊 Ligar voz</button>
+<button id="slow">Mais lento</button><button id="fast">Mais rápido</button>
+<button id="pause">Pausar</button><button id="reset">Zerar</button>
+</div>
+<button id="toggle">Esconder botões</button>
+<script>
+const W=12,H=16,$=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+// caminho fechado que passa por todas as casas: a cobra nunca bate
+const path=[];for(let i=0;i<W;i++)path.push([i,0]);
+for(let r=1;r<H;r++)for(let i=1;i<W;i++)path.push([r%2?W-i:i,r]);
+for(let r=H-1;r>0;r--)path.push([0,r]);
+const N=path.length;
+let bombs,bq,snake,apples,queue,delay=110,paused=false,wins=0,s=20,tt;
+function start(){snake=[2,1,0];apples=new Set();bombs=new Set();bq=0;queue=0;fill();draw()}
+function fill(){ // no máximo 25 maçãs no tabuleiro; o resto fica na fila
+ const free=[];for(let i=0;i<N;i++)if(!snake.includes(i)&&!apples.has(i)&&!bombs.has(i))free.push(i);
+ while(queue&&apples.size<25&&free.length){apples.add(free.splice(Math.random()*free.length|0,1)[0]);queue--}
+ while(bq&&bombs.size<15&&free.length){bombs.add(free.splice(Math.random()*free.length|0,1)[0]);bq--}}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,1500)}
+function step(){
+ if(!paused&&snake.length<N){
+  const h=(snake[0]+1)%N;snake.unshift(h);
+  if(apples.delete(h)){$('face').textContent='😋';setTimeout(()=>$('face').textContent='🐍',300)}else snake.pop();
+  if(bombs.delete(h)){snake.length=Math.max(3,snake.length-5);toast('💥 Bomba! A cobra encolheu')}
+  fill();
+  if(snake.length===N){wins++;toast('🏆 A cobra zerou o jogo!');setTimeout(start,5000)}
+  draw()}
+ setTimeout(step,delay)}
+function mid(i){return[(path[i][0]+.5)*s,(path[i][1]+.5)*s]}
+function draw(){
+ for(let i=0;i<W*H;i++){x.fillStyle=(i%W+(i/W|0))%2?'#e9def8':'#f7f2ff';x.fillRect(i%W*s,(i/W|0)*s,s,s)}
+ x.font=s*.75+'px serif';x.textAlign='center';x.textBaseline='middle';
+ apples.forEach(i=>x.fillText('🍎',...mid(i)));
+ bombs.forEach(i=>x.fillText('💣',...mid(i)));
+ x.lineJoin=x.lineCap='round';x.strokeStyle='#8b3ff0';x.lineWidth=s*.86;x.beginPath();
+ snake.forEach((i,k)=>k?x.lineTo(...mid(i)):x.moveTo(...mid(i)));x.stroke();
+ const[a,b]=mid(snake[0]);
+ for(const[r,col]of[[.22,'#fff'],[.1,'#000']])for(const d of[-.2,.2]){x.fillStyle=col;x.beginPath();x.arc(a+d*s,b-.08*s,r*s,0,7);x.fill()}
+ $('pct').textContent=snake.length*100/N|0;$('fila').textContent=queue}
+function size(){const a=$('area');s=Math.floor(Math.min((a.clientWidth-8)/W,(a.clientHeight-8)/H));
+ const d=devicePixelRatio||1;c.width=W*s*d;c.height=H*s*d;c.style.width=W*s+6+'px';c.style.height=H*s+6+'px';x.setTransform(d,0,0,d,0,0);$('win').textContent=wins;if(snake)draw()}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{queue+=+b.dataset.n;fill();draw();toast(b.dataset.t+'  +'+b.dataset.n+' 🍎')});
+$('bomba').onclick=()=>{bq++;fill();draw()};
+$('slow').onclick=()=>delay=Math.min(500,delay*1.4);
+$('fast').onclick=()=>delay=Math.max(30,delay/1.4);
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Continuar':'Pausar'};
+let armed;$('reset').onclick=e=>{if(armed){start();armed=0;e.target.textContent='Zerar'}else{armed=1;e.target.textContent='Toque de novo';setTimeout(()=>{armed=0;e.target.textContent='Zerar'},2000)}};
+$('toggle').onclick=e=>{const h=document.body.classList.toggle('hide');e.target.textContent=h?'Mostrar botões':'Esconder botões';size()};
+addEventListener('resize',()=>{size();$('win').textContent=wins});
+setInterval(()=>$('win').textContent=wins,500);
+size();start();step();
+new EventSource('/eventos').onmessage=e=>{const d=JSON.parse(e.data);
+ if(d.status)$('status').textContent=d.status;
+ bot(d);
+ if(d.n&&snake.length<N){queue+=d.n;fill();draw();toast(d.t+'  +'+d.n+' 🍎')}
+ if(d.b&&snake.length<N){bq+=d.b;fill();draw();toast(d.t+'  +'+d.b+' 💣')}};
+</script><script>
+// voz da cobrinha
+let ligada=false,falando=false,ultima=Date.now(),ultimoChat=0;const fila=[];
+const um=a=>a[Math.random()*a.length|0];
+const nome=n=>(n||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,20)||'amigo';
+function falar(t,vip){if(!ligada)return;if(vip)fila.unshift(t);else if(fila.length<3)fila.push(t);proxima()}
+function proxima(){if(falando||!fila.length)return;falando=true;
+ const t=fila.shift(),u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
+ u.lang='pt-BR';u.voice=vs.find(v=>v.name.includes('Luciana'))||vs.find(v=>v.lang.replace('_','-')==='pt-BR')||null;
+ u.pitch=1.3;u.rate=1.05;document.getElementById('balao').textContent=t;
+ const fim=()=>{clearTimeout(g);if(!falando)return;falando=false;ultima=Date.now();proxima()};
+ const g=setTimeout(fim,12000);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
+function bot(d){
+ if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
+ else if(d.n){const q=nome(d.t.slice(2));
+  if(d.t.startsWith('🎁'))falar(um(['Obrigada, '+q+'! Você salvou o meu jantar!',q+', você é meu herói! Te amo!']),true);
+  else if(d.t.startsWith('➕'))falar('Bem-vindo à família, '+q+'!');
+  else falar('Que curtidas gostosas! Não parem!')}
+ else if(d.c&&Date.now()-ultimoChat>6000){ultimoChat=Date.now();
+  const q=nome(d.u),m=d.c.toLowerCase(),tem=r=>r.test(m);
+  falar(tem(/^(oi|ol[aá]|eae|opa|salve|bom dia|boa)/)?'Oi, '+q+'! Me dá uma maçãzinha?':
+   tem(/nome/)?q+', meu nome é Cobrinha, e eu vivo com fome!':
+   tem(/bomba|tiktok|tik tok/)?q+', por favor, TikTok não! Dói muito!':
+   tem(/tudo bem|como vai/)?'Tô com fome, '+q+'. Mas feliz que você chegou!':
+   um([q+', li seu comentário! Toca na telinha pra me ajudar?',q+', se puder, uma rosa me faz muito feliz!','Fica comigo, '+q+', quero zerar esse tabuleiro!']))}}
+setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
+ 'Gente, por favor, não mandem o TikTok. Eu tenho pavor de bomba.',
+ 'Uma rosa vale dez maçãs. Quem quiser me alimentar, eu agradeço!',
+ 'Ninguém liga pra cobrinha... só mandam bomba, né?',
+ 'Toquem na tela! Cem curtidas viram cinco maçãs.']))}},3000);
+document.getElementById('voz').onclick=e=>{ligada=!ligada;e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
+ fila.length=0;falando=false;speechSynthesis.cancel();falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
+</script></body></html>
