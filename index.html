@@ -56,6 +56,7 @@ function ruido(dur,freq,vol,quando=0){if(!ac)return;const t=ac.currentTime+quand
  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
  src.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq/8,t+dur);
  g.gain.value=vol;src.connect(f).connect(g).connect(ac.destination);src.start(t)}
+addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()});
 const mordida=()=>{ruido(.05,3500,.5);ruido(.07,2000,.4,.07)};
 const explosao=()=>ruido(.9,1800,1.5);
 function step(){
@@ -138,7 +139,7 @@ setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
  'Por favor, não me sigam! Cada seguidor vira uma bomba.',
  'Quer ouvir sua música? Manda o chapéu de noventa e nove moedas!']))}},3000);
 document.getElementById('voz').onclick=e=>{ligada=!ligada;
- if(ligada){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}else if(ac){ac.close();ac=null}e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
+ if(ligada){try{navigator.audioSession.type='playback'}catch(x){}ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();mordida()}else if(ac){ac.close();ac=null}e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
  fila.length=0;musicas.length=0;falando=false;tocando=false;speechSynthesis.cancel();som.pause();
  // o iPhone só libera o áudio depois de um toque
  if(ligada){som.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';som.play().catch(()=>{})}falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
