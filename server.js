@@ -6,6 +6,19 @@ const usuario = process.env.TIKTOK_USER;
 const pagina = readFileSync(new URL('./index.html', import.meta.url));
 // nomes dos presentes que viram bomba, separados por vírgula
 const bombas = (process.env.BOMBAS || 'TikTok').toLowerCase().split(',').map(s => s.trim());
+// presentes que dão direito a pedir música (parte do nome)
+const chapeus = (process.env.CHAPEU || 'chapéu,hat,cap').toLowerCase().split(',').map(s => s.trim());
+const pedidos = new Map();
+const quem = d => String(d.user?.id || d.user?.nickname);
+async function tocar(pedido, u) {
+  try {
+    const url = 'https://itunes.apple.com/search?media=music&limit=1&country=BR&explicit=No&term=' + encodeURIComponent(pedido);
+    const m = (await (await fetch(url)).json()).results[0];
+    if (!m?.previewUrl) return false;
+    enviar({ musica: m.previewUrl, titulo: `${m.trackName} - ${m.artistName}`, u });
+    return true;
+  } catch (e) { console.log(e.message); return false; }
+}
 const telas = new Set();
 let status = usuario ? 'Conectando…' : 'Falta configurar TIKTOK_USER';
 const enviar = d => telas.forEach(r => r.write(`data: ${JSON.stringify(d)}\n\n`));
@@ -37,6 +50,11 @@ if (usuario) {
     const moedas = (d.gift?.diamondCount || 1) * (d.repeatCount || 1);
     const t = `🎁 ${d.user?.nickname || 'Alguém'}`;
     console.log('Presente:', d.gift?.name);
+    const nomeP = (d.gift?.name || '').toLowerCase();
+    if (chapeus.some(c => nomeP.split(' ').some(p => p.startsWith(c)))) {
+      pedidos.set(quem(d), Date.now() + 180000);
+      enviar({ pedir: d.user?.nickname || 'amigo' });
+    }
     if (bombas.includes(d.gift?.name?.toLowerCase())) enviar({ b: Math.min(moedas, 30), t });
     else enviar({ n: Math.min(moedas * 10, 500), t });
   });
@@ -45,7 +63,16 @@ if (usuario) {
     const blocos = Math.floor(curtidas / 100);
     if (blocos) { curtidas %= 100; enviar({ n: blocos * 5, t: '❤️ Curtidas' }); }
   });
-  live.on(WebcastEvent.CHAT, d => enviar({ c: String(d.content || '').slice(0, 120), u: d.user?.nickname || 'amigo' }));
+  live.on(WebcastEvent.CHAT, async d => {
+    const c = String(d.content || '').slice(0, 120), u = d.user?.nickname || 'amigo', id = quem(d);
+    const prazo = pedidos.get(id);
+    if (prazo > Date.now()) {
+      pedidos.delete(id);
+      if (await tocar(c, u)) return;
+      pedidos.set(id, prazo); // não achou: pode tentar de novo
+    }
+    enviar({ c, u });
+  });
   live.on(WebcastEvent.FOLLOW, d => enviar({ n: 5, t: `➕ ${d.user?.nickname || 'Novo seguidor'}` }));
   live.on(ControlEvent.ERROR, e => console.log(e.info, e.exception?.message));
 

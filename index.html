@@ -92,13 +92,22 @@ let ligada=false,falando=false,ultima=Date.now(),ultimoChat=0;const fila=[];
 const um=a=>a[Math.random()*a.length|0];
 const nome=n=>(n||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,20)||'amigo';
 function falar(t,vip){if(!ligada)return;if(vip)fila.unshift(t);else if(fila.length<3)fila.push(t);proxima()}
-function proxima(){if(falando||!fila.length)return;falando=true;
+const som=new Audio(),musicas=[];let tocando=false;
+function proximaMusica(){if(tocando||!ligada||!musicas.length)return;const m=musicas.shift();tocando=true;
+ speechSynthesis.cancel();falando=false;som.src=m.musica;
+ document.getElementById('balao').textContent='🎵 '+m.titulo+' (pedido de '+nome(m.u)+')';
+ som.play().catch(fimMusica)}
+function fimMusica(){tocando=false;ultima=Date.now();musicas.length?proximaMusica():proxima()}
+som.onended=som.onerror=()=>{if(tocando)fimMusica()};
+function proxima(){if(tocando||falando||!fila.length)return;falando=true;
  const t=fila.shift(),u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
  u.lang='pt-BR';u.voice=vs.find(v=>v.name.includes('Luciana'))||vs.find(v=>v.lang.replace('_','-')==='pt-BR')||null;
  u.pitch=1.3;u.rate=1.05;document.getElementById('balao').textContent=t;
  const fim=()=>{clearTimeout(g);if(!falando)return;falando=false;ultima=Date.now();proxima()};
  const g=setTimeout(fim,12000);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
 function bot(d){
+ if(d.pedir){falar(nome(d.pedir)+', ganhou uma música! Escreve o nome dela no chat.',true);return}
+ if(d.musica){musicas.push(d);proximaMusica();return}
  if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
  else if(d.n){const q=nome(d.t.slice(2));
   if(d.t.startsWith('🎁'))falar(um(['Obrigada, '+q+'! Você salvou o meu jantar!',q+', você é meu herói! Te amo!']),true);
@@ -117,5 +126,7 @@ setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
  'Ninguém liga pra cobrinha... só mandam bomba, né?',
  'Toquem na tela! Cem curtidas viram cinco maçãs.']))}},3000);
 document.getElementById('voz').onclick=e=>{ligada=!ligada;e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
- fila.length=0;falando=false;speechSynthesis.cancel();falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
+ fila.length=0;musicas.length=0;falando=false;tocando=false;speechSynthesis.cancel();som.pause();
+ // o iPhone só libera o áudio depois de um toque
+ if(ligada){som.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';som.play().catch(()=>{})}falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
 </script></body></html>
