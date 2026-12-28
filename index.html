@@ -49,11 +49,20 @@ function fill(){ // no máximo 25 maçãs no tabuleiro; o resto fica na fila
  while(queue&&apples.size<25&&free.length){apples.add(free.splice(Math.random()*free.length|0,1)[0]);queue--}
  while(bq&&bombs.size<15&&free.length){bombs.add(free.splice(Math.random()*free.length|0,1)[0]);bq--}}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,1500)}
+let ac;
+function ruido(dur,freq,vol,quando=0){if(!ac)return;const t=ac.currentTime+quando,n=ac.sampleRate*dur|0,
+ buf=ac.createBuffer(1,n,ac.sampleRate),a=buf.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**2;
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ src.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq/8,t+dur);
+ g.gain.value=vol;src.connect(f).connect(g).connect(ac.destination);src.start(t)}
+const mordida=()=>{ruido(.05,3500,.5);ruido(.07,2000,.4,.07)};
+const explosao=()=>ruido(.9,1800,1.5);
 function step(){
  if(!paused&&snake.length<N){
   const h=(snake[0]+1)%N;snake.unshift(h);
-  if(apples.delete(h)){$('face').textContent='😋';setTimeout(()=>$('face').textContent='🐍',300)}else snake.pop();
-  if(bombs.delete(h)){snake.length=Math.max(3,snake.length-5);toast('💥 Bomba! A cobra encolheu')}
+  if(apples.delete(h)){mordida();$('face').textContent='😋';setTimeout(()=>$('face').textContent='🐍',300)}else snake.pop();
+  if(bombs.delete(h)){explosao();snake.length=Math.max(3,snake.length-5);toast('💥 Bomba! A cobra encolheu')}
   fill();
   if(snake.length===N){wins++;toast('🏆 A cobra zerou o jogo!');setTimeout(start,5000)}
   draw()}
@@ -128,7 +137,8 @@ setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
  'Toquem na tela! Cem curtidas viram cinco maçãs.',
  'Por favor, não me sigam! Cada seguidor vira uma bomba.',
  'Quer ouvir sua música? Manda o chapéu de noventa e nove moedas!']))}},3000);
-document.getElementById('voz').onclick=e=>{ligada=!ligada;e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
+document.getElementById('voz').onclick=e=>{ligada=!ligada;
+ if(ligada){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}else if(ac){ac.close();ac=null}e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
  fila.length=0;musicas.length=0;falando=false;tocando=false;speechSynthesis.cancel();som.pause();
  // o iPhone só libera o áudio depois de um toque
  if(ligada){som.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';som.play().catch(()=>{})}falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
