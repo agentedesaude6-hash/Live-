@@ -19,7 +19,7 @@ button{background:var(--card);color:var(--text);border:0;border-radius:12px;padd
 .hide #bar{display:none}
 </style></head><body>
 <header><div id="face">🐍</div>
-<div class="info">🌹 Rosa = 10 🍎<br>❤️ 100 curtidas = 5 🍎<br>➕ Seguir = 5 🍎<br>🎵 TikTok = 1 💣</div>
+<div class="info">🌹 Rosa = 10 🍎<br>❤️ 100 curtidas = 5 🍎<br>➕ Seguir = 1 💣<br>🎩 Chapéu (99) = 🎵<br>🎵 TikTok = 1 💣</div>
 <div class="info">Cobra <span id="pct">0</span>%<br>Fila 🍎 <span id="fila">0</span><br>Vitórias <span id="win">0</span></div></header>
 <div id="status" style="text-align:center;font-size:12px">Conectando…</div>
 <div id="balao" style="background:#fff;color:#222;border-radius:14px;padding:6px 10px;text-align:center;min-height:44px">Toque em “Ligar voz” 🐍</div>
@@ -27,7 +27,7 @@ button{background:var(--card);color:var(--text);border:0;border-radius:12px;padd
 <div id="bar">
 <button data-n="10" data-t="🌹 Rosa">🌹 Rosa</button>
 <button data-n="5" data-t="❤️ 100 curtidas">❤️ Curtidas</button>
-<button data-n="5" data-t="➕ Novo seguidor">➕ Seguidor</button>
+<button id="seg">➕ Seguidor</button>
 <button data-n="50" data-t="🎁 Presente grande">🎁 Grande</button>
 <button id="bomba">💣 Bomba</button>
 <button id="voz">🔊 Ligar voz</button>
@@ -72,6 +72,7 @@ function draw(){
 function size(){const a=$('area');s=Math.floor(Math.min((a.clientWidth-8)/W,(a.clientHeight-8)/H));
  const d=devicePixelRatio||1;c.width=W*s*d;c.height=H*s*d;c.style.width=W*s+6+'px';c.style.height=H*s+6+'px';x.setTransform(d,0,0,d,0,0);$('win').textContent=wins;if(snake)draw()}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{queue+=+b.dataset.n;fill();draw();toast(b.dataset.t+'  +'+b.dataset.n+' 🍎')});
+$('seg').onclick=()=>{bq++;fill();draw();toast('➕ Novo seguidor  +1 💣')};
 $('bomba').onclick=()=>{bq++;fill();draw()};
 $('slow').onclick=()=>delay=Math.min(500,delay*1.4);
 $('fast').onclick=()=>delay=Math.max(30,delay/1.4);
@@ -108,10 +109,10 @@ function proxima(){if(tocando||falando||!fila.length)return;falando=true;
 function bot(d){
  if(d.pedir){falar(nome(d.pedir)+', ganhou uma música! Escreve o nome dela no chat.',true);return}
  if(d.musica){musicas.push(d);proximaMusica();return}
- if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
+ if(d.b&&d.t.startsWith('➕'))falar(um(['Ai, '+nome(d.t.slice(2))+', por que me seguiu? Agora vem bomba!','Não me sigam, por favor! Cada seguidor é uma bomba em mim.','Mais um seguidor... e mais uma bomba. Ninguém tem pena de mim?']),true);
+ else if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
  else if(d.n){const q=nome(d.t.slice(2));
   if(d.t.startsWith('🎁'))falar(um(['Obrigada, '+q+'! Você salvou o meu jantar!',q+', você é meu herói! Te amo!']),true);
-  else if(d.t.startsWith('➕'))falar('Bem-vindo à família, '+q+'!');
   else falar('Que curtidas gostosas! Não parem!')}
  else if(d.c&&Date.now()-ultimoChat>6000){ultimoChat=Date.now();
   const q=nome(d.u),m=d.c.toLowerCase(),tem=r=>r.test(m);
@@ -124,7 +125,9 @@ setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
  'Gente, por favor, não mandem o TikTok. Eu tenho pavor de bomba.',
  'Uma rosa vale dez maçãs. Quem quiser me alimentar, eu agradeço!',
  'Ninguém liga pra cobrinha... só mandam bomba, né?',
- 'Toquem na tela! Cem curtidas viram cinco maçãs.']))}},3000);
+ 'Toquem na tela! Cem curtidas viram cinco maçãs.',
+ 'Por favor, não me sigam! Cada seguidor vira uma bomba.',
+ 'Quer ouvir sua música? Manda o chapéu de noventa e nove moedas!']))}},3000);
 document.getElementById('voz').onclick=e=>{ligada=!ligada;e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
  fila.length=0;musicas.length=0;falando=false;tocando=false;speechSynthesis.cancel();som.pause();
  // o iPhone só libera o áudio depois de um toque

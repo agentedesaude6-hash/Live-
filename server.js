@@ -73,7 +73,7 @@ if (usuario) {
     }
     enviar({ c, u });
   });
-  live.on(WebcastEvent.FOLLOW, d => enviar({ n: 5, t: `➕ ${d.user?.nickname || 'Novo seguidor'}` }));
+  live.on(WebcastEvent.FOLLOW, d => enviar({ b: 1, t: `➕ ${d.user?.nickname || 'Novo seguidor'}` }));
   live.on(ControlEvent.ERROR, e => console.log(e.info, e.exception?.message));
 
   const conectar = () => live.connect()
