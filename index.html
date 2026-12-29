@@ -1,161 +1,110 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cobrinha da Live</title>
-<meta name="claude:search" content="Jogo da cobrinha que joga sozinho, em tela vertical, para lives. Botões adicionam maçãs por rosas, curtidas e seguidores, até a cobra encher o tabuleiro.">
-<style>
-:root{--bg:#160f2e;--card:#261a4d;--snake:#8b3ff0;--text:#fff;--glow:#3fe0d0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:700 15px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;padding:8px;user-select:none;touch-action:manipulation}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#face{font-size:42px}
-.info{background:var(--card);border-radius:14px;padding:6px 10px;font-size:13px;line-height:1.5}
-#area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-canvas{border:3px solid var(--glow);border-radius:14px;box-shadow:0 0 16px var(--glow)}
-#toast{position:absolute;top:18%;background:#111c;border:2px solid var(--glow);border-radius:40px;padding:10px 18px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
-#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-button{background:var(--card);color:var(--text);border:0;border-radius:12px;padding:10px 4px;font:inherit;font-size:13px}
-.hide #bar{display:none}
-@media (orientation:landscape){
-body{display:grid;grid-template:auto auto minmax(0,1fr) auto/180px minmax(0,1fr) 200px;gap:5px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
-header{grid-area:1/1/5/2;flex-direction:column;justify-content:center;font-size:12px}
-#face{font-size:30px}.info{font-size:12px}
-#area{grid-area:1/2/5/3}
-#status{grid-area:1/3}
-#balao{grid-area:2/3;font-size:12px}
-#bar{grid-area:3/3;grid-template-columns:1fr 1fr;align-content:start;overflow:auto}
-#toggle{grid-area:4/3}
-button{padding:6px 2px;font-size:12px}
-}
-</style></head><body>
-<header><div id="face">🐍</div>
-<div class="info">🌹 Rosa = 10 🍎<br>❤️ 100 curtidas = 5 🍎<br>➕ Seguir = 1 💣<br>🎩 Chapéu (99) = 🎵<br>🎵 TikTok = 1 💣</div>
-<div class="info">Cobra <span id="pct">0</span>%<br>Fila 🍎 <span id="fila">0</span><br>Vitórias <span id="win">0</span></div></header>
-<div id="status" style="text-align:center;font-size:12px">Conectando…</div>
-<div id="balao" style="background:#fff;color:#222;border-radius:14px;padding:6px 10px;text-align:center;min-height:44px">Toque em “Ligar voz” 🐍</div>
-<div id="area"><canvas id="c"></canvas><div id="toast"></div></div>
-<div id="bar">
-<button data-n="10" data-t="🌹 Rosa">🌹 Rosa</button>
-<button data-n="5" data-t="❤️ 100 curtidas">❤️ Curtidas</button>
-<button id="seg">➕ Seguidor</button>
-<button data-n="50" data-t="🎁 Presente grande">🎁 Grande</button>
-<button id="bomba">💣 Bomba</button>
-<button id="voz">🔊 Ligar voz</button>
-<button id="slow">Mais lento</button><button id="fast">Mais rápido</button>
-<button id="pause">Pausar</button><button id="reset">Zerar</button>
-</div>
-<button id="toggle">Esconder botões</button>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Demônio vs Jesus</title><style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#000;color:#fff;font-family:Georgia,serif;height:100dvh;display:flex;justify-content:center;overflow:hidden}
+#app{position:relative;width:min(100vw,56.25dvh);height:100dvh;overflow:hidden}canvas{width:100%;height:100%;display:block}
+#gear{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:24px;background:#0008;border:0;border-radius:50%;width:44px;height:44px;color:#fff}
+#panel{position:absolute;inset:0;background:#17122bf5;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 40px;display:none;font:15px system-ui,sans-serif}
+h2{font:20px Georgia;margin:18px 0 8px}button,input{font:inherit;padding:11px;border-radius:8px;border:1px solid #766a9e;background:#2c2350;color:#fff}input{width:100%;margin:3px 0 8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}li{margin-left:18px}
+</style></head><body><div id="app"><canvas id="c" width="720" height="1280"></canvas><button id="gear" aria-label="Painel">⚙</button>
+<div id="panel"><button id="close">Fechar painel</button>
+<h2>Batalha</h2><div class="g"><button id="start">Iniciar</button><button id="pause">Pausar</button><button id="reset">Reiniciar</button><button id="mute">Desligar áudio</button></div>
+Música<input type="range" id="vm" max="100" value="50">Efeitos<input type="range" id="vf" max="100" value="80">
+<h2>TikTok LIVE</h2>Seu @usuário (sem @)<input id="user">Chave da API (tik.tools)<input id="key" type="password"><button id="conn">Conectar à LIVE</button> <button id="disc">Desconectar</button><p id="st">Desconectado</p>
+<h2>Nomes dos presentes</h2><div id="names"></div>
+<h2>Modo de teste</h2><p>Só funciona desconectado. Aparece "TESTE" na tela.</p><div class="g" id="tests"></div>
+<h2>Contribuições</h2><ul id="top"></ul><h2>Histórico</h2><ul id="hist"></ul></div></div>
 <script>
-const W=12,H=16,$=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
-// caminho fechado que passa por todas as casas: a cobra nunca bate
-const path=[];for(let i=0;i<W;i++)path.push([i,0]);
-for(let r=1;r<H;r++)for(let i=1;i<W;i++)path.push([r%2?W-i:i,r]);
-for(let r=H-1;r>0;r--)path.push([0,r]);
-const N=path.length;
-let bombs,bq,snake,apples,queue,delay=110,paused=false,wins=0,s=20,tt;
-function start(){snake=[2,1,0];apples=new Set();bombs=new Set();bq=0;queue=0;fill();draw()}
-function fill(){ // no máximo 25 maçãs no tabuleiro; o resto fica na fila
- const free=[];for(let i=0;i<N;i++)if(!snake.includes(i)&&!apples.has(i)&&!bombs.has(i))free.push(i);
- while(queue&&apples.size<25&&free.length){apples.add(free.splice(Math.random()*free.length|0,1)[0]);queue--}
- while(bq&&bombs.size<15&&free.length){bombs.add(free.splice(Math.random()*free.length|0,1)[0]);bq--}}
-function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,1500)}
-let ac;
-function ruido(dur,freq,vol,quando=0){if(!ac)return;const t=ac.currentTime+quando,n=ac.sampleRate*dur|0,
- buf=ac.createBuffer(1,n,ac.sampleRate),a=buf.getChannelData(0);
- for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**2;
- const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
- src.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq/8,t+dur);
- g.gain.value=vol;src.connect(f).connect(g).connect(ac.destination);src.start(t)}
-addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()});
-const mordida=()=>{ruido(.05,3500,.5);ruido(.07,2000,.4,.07)};
-const explosao=()=>ruido(.9,1800,1.5);
-function step(){
- if(!paused&&snake.length<N){
-  const h=(snake[0]+1)%N;snake.unshift(h);
-  if(apples.delete(h)){mordida();$('face').textContent='😋';setTimeout(()=>$('face').textContent='🐍',300)}else snake.pop();
-  if(bombs.delete(h)){explosao();snake.length=Math.max(3,snake.length-5);toast('💥 Bomba! A cobra encolheu')}
-  fill();
-  if(snake.length===N){wins++;toast('🏆 A cobra zerou o jogo!');setTimeout(start,5000)}
-  draw()}
- setTimeout(step,delay)}
-const deitado=()=>innerWidth>innerHeight;
-function mid(i){const[a,b]=path[i];return deitado()?[(b+.5)*s,(a+.5)*s]:[(a+.5)*s,(b+.5)*s]}
-function draw(){
- for(let i=0;i<W*H;i++){x.fillStyle=(i%W+(i/W|0))%2?'#e9def8':'#f7f2ff';x.fillRect(...(deitado()?[(i/W|0)*s,i%W*s]:[i%W*s,(i/W|0)*s]),s,s)}
- x.font=s*.75+'px serif';x.textAlign='center';x.textBaseline='middle';
- apples.forEach(i=>x.fillText('🍎',...mid(i)));
- bombs.forEach(i=>x.fillText('💣',...mid(i)));
- x.lineJoin=x.lineCap='round';x.strokeStyle='#8b3ff0';x.lineWidth=s*.86;x.beginPath();
- snake.forEach((i,k)=>k?x.lineTo(...mid(i)):x.moveTo(...mid(i)));x.stroke();
- const[a,b]=mid(snake[0]);
- for(const[r,col]of[[.22,'#fff'],[.1,'#000']])for(const d of[-.2,.2]){x.fillStyle=col;x.beginPath();x.arc(a+d*s,b-.08*s,r*s,0,7);x.fill()}
- $('pct').textContent=snake.length*100/N|0;$('fila').textContent=queue}
-function size(){const a=$('area'),[L,A]=deitado()?[H,W]:[W,H];
- $('c').style.display='none';const lw=a.clientWidth,lh=a.clientHeight;$('c').style.display='';
- s=Math.max(8,Math.floor(Math.min((lw-8)/L,(lh-8)/A)));
- const d=devicePixelRatio||1;c.width=L*s*d;c.height=A*s*d;c.style.width=L*s+6+'px';c.style.height=A*s+6+'px';x.setTransform(d,0,0,d,0,0);$('win').textContent=wins;if(snake)draw()}
-document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{queue+=+b.dataset.n;fill();draw();toast(b.dataset.t+'  +'+b.dataset.n+' 🍎')});
-$('seg').onclick=()=>{bq++;fill();draw();toast('➕ Novo seguidor  +1 💣')};
-$('bomba').onclick=()=>{bq++;fill();draw()};
-$('slow').onclick=()=>delay=Math.min(500,delay*1.4);
-$('fast').onclick=()=>delay=Math.max(30,delay/1.4);
-$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Continuar':'Pausar'};
-let armed;$('reset').onclick=e=>{if(armed){start();armed=0;e.target.textContent='Zerar'}else{armed=1;e.target.textContent='Toque de novo';setTimeout(()=>{armed=0;e.target.textContent='Zerar'},2000)}};
-$('toggle').onclick=e=>{const h=document.body.classList.toggle('hide');e.target.textContent=h?'Mostrar botões':'Esconder botões';size()};
-addEventListener('resize',()=>{size();$('win').textContent=wins});
-setInterval(()=>$('win').textContent=wins,500);
-size();start();step();
-addEventListener('orientationchange',()=>setTimeout(size,400));
-new EventSource('/eventos').onmessage=e=>{const d=JSON.parse(e.data);
- if(d.status)$('status').textContent=d.status;
- bot(d);
- if(d.n&&snake.length<N){queue+=d.n;fill();draw();toast(d.t+'  +'+d.n+' 🍎')}
- if(d.b&&snake.length<N){bq+=d.b;fill();draw();toast(d.t+'  +'+d.b+' 💣')}};
-</script><script>
-// voz da cobrinha
-let ligada=false,falando=false,ultima=Date.now(),ultimoChat=0;const fila=[];
-const um=a=>a[Math.random()*a.length|0];
-const nome=n=>(n||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().slice(0,20)||'amigo';
-function falar(t,vip){if(!ligada)return;if(vip)fila.unshift(t);else if(fila.length<3)fila.push(t);proxima()}
-const som=new Audio(),musicas=[];let tocando=false;
-function proximaMusica(){if(tocando||!ligada||!musicas.length)return;const m=musicas.shift();tocando=true;
- speechSynthesis.cancel();falando=false;som.src=m.musica;
- document.getElementById('balao').textContent='🎵 '+m.titulo+' (pedido de '+nome(m.u)+')';
- som.play().catch(fimMusica)}
-function fimMusica(){tocando=false;ultima=Date.now();musicas.length?proximaMusica():proxima()}
-som.onended=som.onerror=()=>{if(tocando)fimMusica()};
-function proxima(){if(tocando||falando||!fila.length)return;falando=true;
- const t=fila.shift(),u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
- u.lang='pt-BR';u.voice=vs.find(v=>v.name.includes('Luciana'))||vs.find(v=>v.lang.replace('_','-')==='pt-BR')||null;
- u.pitch=1.3;u.rate=1.05;document.getElementById('balao').textContent=t;
- const fim=()=>{clearTimeout(g);if(!falando)return;falando=false;ultima=Date.now();proxima()};
- const g=setTimeout(fim,12000);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
-function bot(d){
- if(d.pedir){falar(nome(d.pedir)+', ganhou uma música! Escreve o nome dela no chat.',true);return}
- if(d.musica){musicas.push(d);proximaMusica();return}
- if(d.b&&d.t.startsWith('➕'))falar(um(['Ai, '+nome(d.t.slice(2))+', por que me seguiu? Agora vem bomba!','Não me sigam, por favor! Cada seguidor é uma bomba em mim.','Mais um seguidor... e mais uma bomba. Ninguém tem pena de mim?']),true);
- else if(d.b)falar(um(['Ai não, uma bomba! O que foi que eu te fiz?','Poxa, logo o TikTok? Eu sou só uma cobrinha!','Estão me atacando... alguém me salva com uma rosa?']),true);
- else if(d.n){const q=nome(d.t.slice(2));
-  if(d.t.startsWith('🎁'))falar(um(['Obrigada, '+q+'! Você salvou o meu jantar!',q+', você é meu herói! Te amo!']),true);
-  else falar('Que curtidas gostosas! Não parem!')}
- else if(d.c&&Date.now()-ultimoChat>6000){ultimoChat=Date.now();
-  const q=nome(d.u),m=d.c.toLowerCase(),tem=r=>r.test(m);
-  falar(tem(/^(oi|ol[aá]|eae|opa|salve|bom dia|boa)/)?'Oi, '+q+'! Me dá uma maçãzinha?':
-   tem(/nome/)?q+', meu nome é Cobrinha, e eu vivo com fome!':
-   tem(/bomba|tiktok|tik tok/)?q+', por favor, TikTok não! Dói muito!':
-   tem(/tudo bem|como vai/)?'Tô com fome, '+q+'. Mas feliz que você chegou!':
-   um([q+', li seu comentário! Toca na telinha pra me ajudar?',q+', se puder, uma rosa me faz muito feliz!','Fica comigo, '+q+', quero zerar esse tabuleiro!']))}}
-setInterval(()=>{if(Date.now()-ultima>25000){ultima=Date.now();falar(um([
- 'Gente, por favor, não mandem o TikTok. Eu tenho pavor de bomba.',
- 'Uma rosa vale dez maçãs. Quem quiser me alimentar, eu agradeço!',
- 'Ninguém liga pra cobrinha... só mandam bomba, né?',
- 'Toquem na tela! Cem curtidas viram cinco maçãs.',
- 'Por favor, não me sigam! Cada seguidor vira uma bomba.',
- 'Quer ouvir sua música? Manda o chapéu de noventa e nove moedas!']))}},3000);
-document.getElementById('voz').onclick=e=>{ligada=!ligada;
- if(ligada){try{navigator.audioSession.type='playback'}catch(x){}ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();mordida()}else if(ac){ac.close();ac=null}e.target.textContent=ligada?'🔇 Desligar voz':'🔊 Ligar voz';
- fila.length=0;musicas.length=0;falando=false;tocando=false;speechSynthesis.cancel();som.pause();
- // o iPhone só libera o áudio depois de um toque
- if(ligada){som.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';som.play().catch(()=>{})}falar('Oi, gente! Eu sou a Cobrinha e tô morrendo de fome!',true);size()};
+const $=i=>document.getElementById(i),x=$('c').getContext('2d'),MAX=10000;
+const G=[['rosa','🌹 Rosa','Rose,Rosa','j',1],['bone','🧢 Boné','Cap,Boné','j',100],['dragao','🌌 Galáxia','Galaxy,Galáxia','j',MAX],['tiktok','🎵 TikTok','TikTok','s',1],['chapeu','🤠 Chapéu','Cowboy Hat,Hat and Mustache,Chapéu de Vaqueiro','s',100],['leao','💛 Coração de Ouro','Golden Heart,Coração de Ouro','s',MAX]];
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let hp,run,win,who,hist,seen=new Set,streak={},fx=[],parts=[],shake=0,ws,test=false;
+let endAt=0,fol=[],ft=0,followed=new Set;
+function reset(){hp={j:MAX,s:MAX};run=true;win=null;who={j:{},s:{}};hist=[];streak={};fx=[];parts=[];test=false;lists()}
+// side = quem ATACA: j (Jesus) ou s (Satanás)
+function hit(g,name,pic,n=1){if(win||!run)return;const[id,label,,side,d]=g,t=side=='j'?'s':'j',dmg=Math.min(d*n,hp[t]);
+hp[t]-=dmg;who[side][name]=(who[side][name]||0)+dmg;hist.unshift(`${name}: ${label} x${n} (${dmg} de dano)`);hist.length=Math.min(hist.length,200);
+let img;img=imagem(pic);
+fx.push({label,name,img,dmg,side,t:0});if(fx.length>3)fx.shift();
+const big=d>=100,X=t=='s'?540:180;for(let i=0;i<(d>=MAX?220:big?60:12);i++)parts.push({x:X,y:620,vx:(Math.random()-.5)*(big?18:9),vy:(Math.random()-.6)*(big?18:9),l:60,c:side=='j'?'#ffe27a':'#ff4a1f'});
+parts=parts.slice(-500);shake=d>=MAX?50:big?18:4;sfx(id);if(!hp[t]){win=side;run=false;endAt=Date.now()+15000;fanfare(side)}lists()}
+function lists(){const li=a=>a.map(s=>'<li>'+s.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')+'</li>').join('');
+$('hist').innerHTML=li(hist.slice(0,30));$('top').innerHTML=li(['j','s'].flatMap(k=>rank(k,5).map(([n,v])=>(k=='j'?'Jesus':'Satanás')+': '+n+' ('+v+')')))}
+const rank=(k,n)=>Object.entries(who[k]).sort((a,b)=>b[1]-a[1]).slice(0,n);
+// ---- áudio original sintetizado
+let ac,mg,fg,on=true,step=0,next=0;
+function audio(){if(ac){ac.resume();return}ac=new(window.AudioContext||window.webkitAudioContext);mg=ac.createGain();fg=ac.createGain();mg.connect(ac.destination);fg.connect(ac.destination);vol();next=ac.currentTime;setInterval(seq,50)}
+function vol(){if(!ac)return;mg.gain.value=on?$('vm').value/250:0;fg.gain.value=on?$('vf').value/150:0}
+function tone(f,t,d,type,v,out,end){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,d/3));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)}
+const hz=n=>220*2**(n/12),baixo=[0,0,-4,-2],mel=[12,12,null,15,12,null,10,7,12,12,null,17,15,null,14,10];
+function seq(){while(next<ac.currentTime+.2){const s=step%16,r=baixo[(step/16|0)%4];if(!win){
+if([0,3,6,8,11].includes(s)){tone(110,next,.22,'sine',1,mg,38);tone(hz(r-24),next,.3,'triangle',.8,mg)}
+if(s==4||s==12){tone(1800,next,.09,'square',.18,mg,300);tone(240,next,.12,'triangle',.5,mg,120)}
+tone(8000,next,.025,'square',s%2?.03:.07,mg);
+const m=mel[s];if(m!=null){tone(hz(m+r),next,.13,'square',.22,mg);tone(hz(m+r)*1.48,next,.1,'square',.14,mg)}}
+step++;next+=.115}}
+function sfx(id){if(!ac)return;const t=ac.currentTime,F={rosa:[880,1320,'sine',.25],tiktok:[300,180,'square',.2],bone:[900,60,'sawtooth',.6],chapeu:[220,35,'square',.7],dragao:[80,1600,'sawtooth',1.6],leao:[240,45,'sawtooth',1.6]}[id];tone(F[0],t,F[3],F[2],.6,fg,F[1])}
+function voz(f,t,d,vol,formantes,end){for(const q of formantes){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=q;b.Q.value=6;b.connect(mg);tone(f,t,d,'sawtooth',vol,b,end)}}
+function fanfare(k){if(!ac)return;const t=ac.currentTime+.3;
+if(k=='j'){[[0,4,7],[5,9,12],[7,11,14],[12,16,19]].forEach((ac4,i)=>{for(const n of ac4)for(const c of[.994,1,1.006])voz(hz(n)*c,t+i*1.8,i==3?5:2.2,.35,[800,1150,2900])})}
+else{for(let r=0;r<3;r++)for(let i=0;i<7;i++){const q=t+r*2.1+i*(.2+i*.012),f=(r==1?150:190)-i*11;voz(f*1.5,q,.17,1,[750,1200,2600],f);tone(f/2,q,.17,'square',.25,mg)}}}
+// ---- desenho
+const oval=(a,b,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()},poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.fill()};
+function txt(s,a,b,sz,c='#fff'){x.font=`bold ${sz}px Georgia`;x.textAlign='center';x.lineWidth=sz/7;x.strokeStyle='#000';x.strokeText(s,a,b,690);x.fillStyle=c;x.fillText(s,a,b,690)}
+function figure(k,X,Y,T){const j=k=='j',g=x.createRadialGradient(X,Y,20,X,Y,220);g.addColorStop(0,j?'#ffe680dd':'#ff1500cc');g.addColorStop(1,'#0000');oval(X,Y,220+Math.sin(T/15)*14,260,g);
+if(!j){const w=Math.sin(T/12)*25;for(const d of[-1,1])poly('#3b0207',[[X,Y-20],[X+d*170,Y-160+w],[X+d*140,Y-30],[X+d*165,Y+60],[X+d*60,Y+30]])}
+poly(j?'#fbf5e4':'#5c0509',[[X,Y-70],[X-95,Y+200],[X+95,Y+200]]);
+if(j){poly('#b3202a',[[X-30,Y-40],[X+55,Y+200],[X+90,Y+200],[X+5,Y-60]]);x.strokeStyle='#ffd23e';x.lineWidth=9;x.beginPath();x.arc(X,Y-110,75,0,7);x.stroke();oval(X,Y-95,55,70,'#5a341b')}
+else for(const d of[-1,1])poly('#e8d5b0',[[X+d*20,Y-150],[X+d*90,Y-200],[X+d*48,Y-125]]);
+oval(X,Y-105,42,52,j?'#d9a577':'#c4221c');
+for(const d of[-1,1]){oval(X+d*16,Y-115,7,j?5:4,j?'#3a2412':'#ffea00');oval(X+d*85,Y+20+Math.sin(T/10+d)*10,18,18,j?'#d9a577':'#c4221c')}
+if(j)poly('#5a341b',[[X-30,Y-85],[X,Y-30],[X+30,Y-85],[X,Y-72]]);else poly('#200',[[X-22,Y-82],[X+22,Y-82],[X,Y-66]])}
+function festa(k){for(let i=0;i<10;i++){const e=i%2,X=(e?600:120)+Math.sin(T/30+i*2)*75,Y=k=='j'?860-(T*2+i*97)%760:240+(i*71)%580+Math.abs(Math.sin(T/9+i))*-50,w=Math.sin(T/6+i)*14;
+if(k=='j'){for(const d of[-1,1]){oval(X+d*34,Y-w/2,30,15+w/3,'#fff');oval(X+d*24,Y+10,20,9,'#e8f2ff')}poly('#fff7d6',[[X,Y-8],[X-20,Y+48],[X+20,Y+48]]);oval(X,Y-18,14,15,'#e8b98a');x.strokeStyle='#ffd23e';x.lineWidth=4;x.beginPath();x.ellipse(X,Y-40,17,5,0,0,7);x.stroke()}
+else{for(const d of[-1,1]){poly('#4a0308',[[X,Y],[X+d*52,Y-28-w],[X+d*40,Y+14]]);poly('#f0dcb8',[[X+d*6,Y-30],[X+d*24,Y-52],[X+d*18,Y-22]])}oval(X,Y+18,17,24,'#b3160f');oval(X,Y-14,22,21,'#e0301f');for(const d of[-1,1])oval(X+d*8,Y-18,4,4,'#ffea00');poly('#200',[[X-12,Y-6],[X+12,Y-6],[X,Y+4]])}}}
+const foto=u=>{let p=u.profilePictureUrl||u.profilePicture||u.avatarThumb||u.avatar;if(p&&typeof p=='object')p=p.url||(p.urls||p.urlList||p.url_list||p)[0];return typeof p=='string'?p:null};
+function imagem(src){if(!src)return;const i=new Image;i.referrerPolicy='no-referrer';i.src=src;return i}
+function seguiu(name,pic){if(fol.length<30)fol.push({name,img:imagem(pic)})}
+function mostraSeguidor(){const f=fol[0];if(!f)return;x.fillStyle='#000d';x.fillRect(150,355,420,84);x.save();x.beginPath();x.arc(195,397,34,0,7);x.clip();x.fillStyle='#6a4fb0';x.fillRect(161,363,68,68);
+if(f.img&&f.img.complete&&f.img.naturalWidth)x.drawImage(f.img,161,363,68,68);else txt(Array.from(f.name)[0]||'?',195,409,34);x.restore();txt(f.name.slice(0,16),400,390,28);txt('começou a seguir!',400,423,23,'#ffe9a8');if(++ft>210){fol.shift();ft=0}}
+let T=0;
+function draw(){T++;x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}
+let g=x.createLinearGradient(0,0,720,0);g.addColorStop(0,'#3f7fd0');g.addColorStop(.48,'#e8c56b');g.addColorStop(.52,'#6a0a05');g.addColorStop(1,'#120006');x.fillStyle=g;x.fillRect(-40,-40,800,1360);
+for(let i=0;i<7;i++){oval((i*97+T*.3)%400-40,800+(i%3)*55,110,38,'#fff9');const f=380+i*55;poly(i%2?'#ff6a00aa':'#d11500bb',[[f-40,900],[f+Math.sin(T/7+i)*20,730-(i%3)*50],[f+40,900]])}
+figure('j',180,640+Math.sin(T/25)*8,T);figure('s',540,640+Math.cos(T/25)*8,T);
+parts=parts.filter(p=>p.l-->0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;oval(p.x,p.y,p.l/9,p.l/9,p.c)}
+txt('Demônio vs Jesus',360,75,54,'#ffe9a8');
+[['j',20,'Jesus','#ffcf33'],['s',370,'Satanás','#ff2d20']].forEach(([k,X,n,c])=>{txt(n,X+165,135,36);x.fillStyle='#000a';x.fillRect(X,150,330,38);x.fillStyle=c;const w=322*hp[k]/MAX;x.fillRect(k=='j'?X+4:X+326-w,154,w,30);txt(hp[k],X+165,180,28);rank(k,3).forEach(([u,v],i)=>txt(u.slice(0,14)+' '+v,X+165,235+i*34,25))});
+if(!win){[['🌹 Rosa = 1','🧢 Boné = 100','🌌 Galáxia = vence','👍 100 curtidas = 1'],['🎵 TikTok = 1','🤠 Chapéu de Vaqueiro = 100','💛 Coração de Ouro = vence','➕ Seguir = 1']].forEach((c,k)=>c.forEach((t,i)=>txt(t,180+k*360,925+i*40,24,k?'#ffb0a0':'#ffe9a8')))};fx=fx.filter(f=>f.t++<200);if(!win)fx.forEach((f,i)=>{const y=1105+i*52;x.fillStyle=f.side=='j'?'#806200dd':'#7a0d08dd';x.fillRect(40,y-34,590,46);if(f.img&&f.img.complete&&f.img.naturalWidth)x.drawImage(f.img,48,y-32,42,42);txt(`${f.name.slice(0,16)} ${f.label} -${f.dmg}`,355,y,30);if(f.t<40)txt(f.label.split(' ')[0],f.side=='j'?180+f.t*9:540-f.t*9,620,90)});
+if(test)txt('TESTE',360,108,22,'#7ff');if(!run&&!win)txt('Pausado',360,400,70);
+if(win){const j=win=='j';x.fillStyle=j?'#fff4b055':'#40000099';x.fillRect(0,0,720,1280);for(let i=0;i<16;i++){const a=i*.393+T/90;poly(j?'#ffe27a33':'#ff200033',[[360,640],[360+900*Math.cos(a),640+900*Math.sin(a)],[360+900*Math.cos(a+.15),640+900*Math.sin(a+.15)]])}
+figure(win,360,620,T);txt((j?'Jesus':'Satanás')+' venceu!',360,330,80,j?'#ffe27a':'#ff5040');txt('Quem ajudou a vencer',360,880,36);rank(win,6).forEach(([u,v],i)=>txt(u+' — '+v,360,930+i*42,32));festa(win);const seg=Math.ceil((endAt-Date.now())/1000);txt('Nova batalha em '+Math.max(seg,0),360,1250,34);if(seg<=0)reset()}
+mostraSeguidor();
+x.restore();requestAnimationFrame(draw)}
+// ---- eventos reais
+let likes=0;const CURT=['rosa','👍 100 curtidas',0,'j',1],SEG=['tiktok','➕ Seguiu',0,'s',1];
+const find=n=>G.find(g=>(load('n2_'+g[0])||g[2]).split(',').some(a=>a.trim().toLowerCase()==String(n).toLowerCase()));
+function event(m){const z=m.data||m,u=z.user||z,nome=u.nickname||u.uniqueId||'Alguém';
+if(m.event=='like'){likes+=+z.likeCount||1;while(likes>=100){likes-=100;hit(CURT,nome,foto(u))}return}
+if(m.event=='follow'||(m.event=='social'&&(z.action==1||/follow/i.test([z.action,z.displayType,z.type,z.label].join(' '))))){const id=u.uniqueId||nome;if(!followed.has(id)){followed.add(id);seguiu(nome,foto(u));hit(SEG,nome,foto(u))}return}
+if(m.event!='gift')return;const d=z,name=u.nickname||u.uniqueId||'Anônimo',gn=d.giftName||(d.gift&&d.gift.name),total=+d.repeatCount||1;
+const id=d.msgId||d.messageId;if(id){const k=id+':'+total;if(seen.has(k))return;seen.add(k)}
+const g=find(gn);if(!g){hist.unshift('Ignorado: '+gn);lists();return}
+let n=total;if((d.giftType==1||d.combo)&&true){const k=(u.uniqueId||name)+gn+(d.groupId||'');n=total-(streak[k]||0);streak[k]=d.repeatEnd?0:total}
+if(n>0)hit(g,name,foto(u),n)}
+let want=false;
+function connect(){const u=$('user').value.trim().replace('@',''),k=$('key').value.trim();if(!u||!k){$('st').textContent='Preencha o usuário e a chave.';return}save('user',u);save('key',k);
+if(ws){ws.onclose=null;ws.close()}want=true;$('st').textContent='Conectando…';
+ws=new WebSocket(`wss://api.tik.tools?uniqueId=${encodeURIComponent(u)}&apiKey=${encodeURIComponent(k)}`);
+ws.onopen=()=>$('st').textContent='Servidor conectado. Envie um presente para confirmar.';
+ws.onmessage=e=>{try{event(JSON.parse(e.data))}catch(err){}};
+ws.onclose=e=>{$('st').textContent=`Desconectado (${e.code} ${e.reason}).`+(want?' Tentando de novo…':'');if(want)setTimeout(()=>want&&connect(),5000)}}
+$('conn').onclick=()=>{audio();reset();connect()};$('disc').onclick=()=>{want=false;ws&&ws.close()};
+$('gear').onclick=()=>{audio();$('panel').style.display='block'};$('close').onclick=()=>$('panel').style.display='none';
+$('start').onclick=()=>{audio();if(!win)run=true};$('pause').onclick=()=>run=false;$('reset').onclick=reset;
+$('mute').onclick=e=>{on=!on;e.target.textContent=on?'Desligar áudio':'Ligar áudio';vol()};$('vm').oninput=$('vf').oninput=vol;
+$('c').onclick=()=>{audio();if(win)reset()};
+G.forEach(g=>{const b=document.createElement('button');b.textContent=g[1];b.onclick=()=>{if(want){alert('Desconecte para testar.');return}audio();test=true;hit(g,'Teste',null,1)};$('tests').append(b);
+const i=document.createElement('input');i.value=load('n2_'+g[0])||g[2];i.onchange=()=>save('n2_'+g[0],i.value);$('names').append(g[1],i)});
+{const b=document.createElement('button');b.textContent='👤 Seguidor';b.onclick=()=>{audio();seguiu('Teste',null);if(!want){test=true;hit(SEG,'Teste')}};$('tests').append(b)}
+{const b=document.createElement('button');b.textContent='👍 100 curtidas';b.onclick=()=>{if(want)return;audio();test=true;hit(CURT,'Teste')};$('tests').append(b)}
+$('user').value=load('user')||'';$('key').value=load('key')||'';reset();draw();
 </script></body></html>
